@@ -114,9 +114,22 @@ func draw_tile(t:Dictionary):
 	if t.pile>.08:
 		poly([c+Vector2(6,5-z)*zoom,c+Vector2(11,-5-z)*zoom,c+Vector2(18,-4-z)*zoom,c+Vector2(23,5-z)*zoom],Color("#e1f1fa"))
 	var q=Vector2i(t.x,t.y)
-	if sim.jobs.has(q):
-		draw_colored_polygon(top,Color(.2,.8,.65,.25))
-		outline(top,Color("#7fdbba"),1.8)
+	var selected_tile=sim.tile(sim.selected)
+	if not selected_tile.is_empty() and selected_tile.facility=="core" and selected_tile.life>0 and selected_tile.health>0 and absi(q.x-sim.selected.x)<=1 and absi(q.y-sim.selected.y)<=1:
+		draw_colored_polygon(top,Color(.28,.9,.78,.19))
+		outline(top,Color("#79ddc9"),2.0)
+	var index=sim.order_index(q)
+	if index>=0:
+		var queued_color=Color("#7fdbba") if sim.jobs[index].type=="clear" else Color("#f0c082")
+		draw_colored_polygon(top,Color(queued_color,.25))
+		outline(top,queued_color,1.8)
+		if zoom>=.65:
+			var number=str(index+1)
+			var point=c+Vector2(-7,-z-4)*zoom
+			draw_string_outline(ThemeDB.fallback_font,point,number,HORIZONTAL_ALIGNMENT_LEFT,-1,13,3,Color("#203039"))
+			draw_string(ThemeDB.fallback_font,point,number,HORIZONTAL_ALIGNMENT_LEFT,-1,13,queued_color)
+	if q==sim.target:
+		outline(top,Color("#ffdb88"),3.0)
 	if dragging and q.x>=mini(start.x,hover.x) and q.x<=maxi(start.x,hover.x) and q.y>=mini(start.y,hover.y) and q.y<=maxi(start.y,hover.y):
 		draw_colored_polygon(top,Color(.4,.8,.9,.35))
 	if q==hover or q==sim.selected:outline(top,Color("#f0cb85"),2)
